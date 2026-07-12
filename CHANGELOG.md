@@ -43,5 +43,5 @@ Initial release.
 - Reproducible benchmark suite covering the four research scenarios, including
   forced retrieval probes for the update and forget cases.
 
-[Unreleased]: https://github.com/ayushghosh/memzia/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/ayushghosh/memzia/releases/tag/v0.1.0
+[Unreleased]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ai-codesmith-solver/memzia/releases/tag/v0.1.0

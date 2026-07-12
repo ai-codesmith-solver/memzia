@@ -39,9 +39,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ayushghosh/memzia"
-Repository = "https://github.com/ayushghosh/memzia"
-Issues = "https://github.com/ayushghosh/memzia/issues"
+Homepage = "https://github.com/ai-codesmith-solver/memzia"
+Repository = "https://github.com/ai-codesmith-solver/memzia"
+Issues = "https://github.com/ai-codesmith-solver/memzia/issues"
 
 [project.scripts]
 memzia = "memzia.cli:main"
