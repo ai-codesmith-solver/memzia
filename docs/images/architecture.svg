@@ -1,0 +1,114 @@
+<svg width="1040" height="620" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" role="img" aria-label="Memzia architecture">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <style>
+      .card { fill:#161B22; stroke:#30363D; stroke-width:1.5; }
+      .lbl  { fill:#E6EDF3; font-weight:700; }
+      .sub  { fill:#8B949E; font-weight:400; }
+      .chip { fill:#0D1117; stroke:#30363D; stroke-width:1; }
+      .chiptext { fill:#C9D1D9; font-weight:600; }
+      .arrow { stroke:#484F58; stroke-width:2; fill:none; marker-end:url(#ah); }
+    </style>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#484F58"/>
+    </marker>
+  </defs>
+
+  <!-- backdrop -->
+  <rect x="0" y="0" width="1040" height="620" rx="18" fill="#0D1117"/>
+  <text x="34" y="46" font-size="24" class="lbl">Memzia</text>
+  <text x="132" y="46" font-size="17" class="sub">lifecycle-correct memory for AI agents</text>
+
+  <!-- consumers row -->
+  <g font-size="15">
+    <rect class="chip" x="34"  y="72" width="180" height="42" rx="10"/>
+    <text x="124" y="98" text-anchor="middle" class="chiptext">Python API</text>
+    <rect class="chip" x="234" y="72" width="240" height="42" rx="10"/>
+    <text x="354" y="98" text-anchor="middle" class="chiptext">LangChain BaseMemory</text>
+    <rect class="chip" x="494" y="72" width="150" height="42" rx="10"/>
+    <text x="569" y="98" text-anchor="middle" class="chiptext">CLI</text>
+  </g>
+
+  <!-- engine -->
+  <rect class="card" x="34" y="150" width="610" height="150" rx="14"/>
+  <text x="54" y="180" font-size="18" class="lbl">Memzia engine</text>
+  <text x="54" y="202" font-size="13" class="sub">every write is classified before it is stored; every read is active-only</text>
+  <g font-size="14">
+    <rect x="54"  y="220" width="120" height="40" rx="9" fill="url(#g)"/>
+    <text x="114" y="245" text-anchor="middle" fill="#fff" font-weight="700">remember()</text>
+    <rect x="186" y="220" width="104" height="40" rx="9" fill="url(#g)"/>
+    <text x="238" y="245" text-anchor="middle" fill="#fff" font-weight="700">recall()</text>
+    <rect x="302" y="220" width="110" height="40" rx="9" fill="url(#g)"/>
+    <text x="357" y="245" text-anchor="middle" fill="#fff" font-weight="700">improve()</text>
+    <rect x="424" y="220" width="104" height="40" rx="9" fill="url(#g)"/>
+    <text x="476" y="245" text-anchor="middle" fill="#fff" font-weight="700">forget()</text>
+    <rect x="540" y="220" width="84" height="40" rx="9" class="chip"/>
+    <text x="582" y="245" text-anchor="middle" class="chiptext">lint()</text>
+  </g>
+
+  <!-- classification / embedding -->
+  <rect class="card" x="34" y="340" width="290" height="200" rx="14"/>
+  <text x="54" y="370" font-size="16" class="lbl">Classify &amp; Embed</text>
+  <text x="54" y="392" font-size="13" class="sub">pluggable, injectable</text>
+  <g font-size="13.5">
+    <rect x="54" y="408" width="250" height="38" rx="9" class="chip"/>
+    <text x="70" y="432" class="chiptext">classify: contradicts / updates /</text>
+    <rect x="54" y="452" width="250" height="26" rx="7" class="chip"/>
+    <text x="70" y="470" class="chiptext">extends / unrelated</text>
+    <rect x="54" y="486" width="250" height="38" rx="9" class="chip"/>
+    <text x="70" y="510" class="chiptext">embeddings (vector)</text>
+  </g>
+
+  <!-- ledger -->
+  <rect class="card" x="354" y="340" width="290" height="200" rx="14"/>
+  <text x="374" y="370" font-size="16" class="lbl">Ledger</text>
+  <text x="374" y="392" font-size="13" class="sub">BaseStore &#8594; SQLiteStore</text>
+  <g font-size="13.5">
+    <rect x="374" y="408" width="250" height="34" rx="8" fill="#0D1117" stroke="#10B981" stroke-width="1.5"/>
+    <circle cx="392" cy="425" r="5" fill="#10B981"/>
+    <text x="408" y="430" class="chiptext">active &#8212; retrievable</text>
+    <rect x="374" y="448" width="250" height="34" rx="8" fill="#0D1117" stroke="#F59E0B" stroke-width="1.5"/>
+    <circle cx="392" cy="465" r="5" fill="#F59E0B"/>
+    <text x="408" y="470" class="chiptext">superseded &#8212; excluded</text>
+    <rect x="374" y="488" width="250" height="34" rx="8" fill="#0D1117" stroke="#EF4444" stroke-width="1.5"/>
+    <circle cx="392" cy="505" r="5" fill="#EF4444"/>
+    <text x="408" y="510" class="chiptext">tombstoned &#8212; gone forever</text>
+  </g>
+
+  <!-- the guarantee callout -->
+  <rect x="686" y="150" width="320" height="390" rx="14" fill="#0D1117" stroke="url(#g)" stroke-width="2"/>
+  <text x="706" y="182" font-size="16" class="lbl">The guarantee</text>
+  <text x="706" y="214" font-size="13.5" class="sub">recall() filters</text>
+  <text x="706" y="236" font-size="14" fill="#E6EDF3" font-weight="700">status = 'active'</text>
+  <text x="706" y="258" font-size="13.5" class="sub">in the SQL itself,</text>
+  <text x="706" y="280" font-size="13.5" class="sub">then again in Python.</text>
+  <text x="706" y="312" font-size="13.5" class="sub">A superseded or forgotten</text>
+  <text x="706" y="332" font-size="13.5" class="sub">fact is never returned &#8212;</text>
+  <text x="706" y="352" font-size="13.5" class="sub">not merely down-ranked.</text>
+  <text x="706" y="392" font-size="16" class="lbl">forget()</text>
+  <text x="706" y="418" font-size="13.5" class="sub">is a direct status mutation.</text>
+  <text x="706" y="438" font-size="13.5" class="sub">No LLM in the path can</text>
+  <text x="706" y="458" font-size="13.5" class="sub">&#8220;decide&#8221; whether to comply.</text>
+  <text x="706" y="498" font-size="16" class="lbl">lint()</text>
+  <text x="706" y="524" font-size="13.5" class="sub">read-only self-audit for</text>
+
+  <!-- infra row -->
+  <g font-size="14">
+    <rect class="chip" x="34" y="560" width="290" height="40" rx="10"/>
+    <text x="179" y="585" text-anchor="middle" class="chiptext">OpenAI (default provider)</text>
+    <rect class="chip" x="354" y="560" width="290" height="40" rx="10"/>
+    <text x="499" y="585" text-anchor="middle" class="chiptext">SQLite + numpy cosine search</text>
+  </g>
+
+  <!-- arrows -->
+  <path class="arrow" d="M124 114 L124 150"/>
+  <path class="arrow" d="M354 114 L354 150"/>
+  <path class="arrow" d="M569 114 L569 150"/>
+  <path class="arrow" d="M179 300 L179 340"/>
+  <path class="arrow" d="M499 300 L499 340"/>
+  <path class="arrow" d="M179 540 L179 560"/>
+  <path class="arrow" d="M499 540 L499 560"/>
+</svg>

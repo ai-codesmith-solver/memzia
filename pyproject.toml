@@ -1,0 +1,92 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "memzia"
+version = "0.1.0"
+description = "A self-contained, plug-and-play memory library for AI agents, built for lifecycle correctness: an updated or forgotten fact is guaranteed to stop influencing future output."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Ayush Ghosh", email = "ayushghosh605@gmail.com" }]
+keywords = ["memory", "ai", "agents", "llm", "rag", "openai", "langchain"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "openai>=1.0,<2.0",
+    "numpy>=1.24,<3.0",
+]
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.1,<1.0"]
+dev = [
+    "pytest>=8.0,<9.0",
+    "ruff>=0.5,<1.0",
+    "mypy>=1.8,<2.0",
+    "pre-commit>=3.5,<5.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/ayushghosh/memzia"
+Repository = "https://github.com/ayushghosh/memzia"
+Issues = "https://github.com/ayushghosh/memzia/issues"
+
+[project.scripts]
+memzia = "memzia.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/memzia"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+src = ["src", "tests", "benchmark"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "W"]
+ignore = ["E501"]
+
+[tool.ruff.lint.pyupgrade]
+# Keep Optional[...]/Union[...] rather than the PEP 604 ``X | None`` pipe form.
+# The package supports Python 3.9, and pydantic models (the LangChain adapter)
+# evaluate their annotations at runtime via get_type_hints — where ``X | None``
+# raises TypeError on 3.9. Optional[...] is the runtime-safe form.
+keep-runtime-typing = true
+
+[tool.mypy]
+# 3.12 is the lowest version that can parse numpy 2.5's PEP 695 stubs. Real
+# Python 3.9 compatibility is guaranteed by the pytest matrix (3.9–3.13), which
+# exercises actual runtime behaviour rather than static checks.
+python_version = "3.12"
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+strict_equality = true
+files = ["src/memzia"]
+
+[[tool.mypy.overrides]]
+# numpy 2.5's stubs use PEP 695 ``type`` statements that mypy cannot parse under
+# python_version 3.9. Skip following into numpy (treat as Any) rather than
+# lowering the target version for our own code.
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"

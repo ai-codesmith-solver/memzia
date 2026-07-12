@@ -1,0 +1,36 @@
+name: test
+
+# Runs the unit suite with NO OPENAI_API_KEY configured. This is the actual
+# proof that tests/ are mocked and deterministic: if any test tried to reach a
+# real API it would fail here, because the key is deliberately absent.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package with dev + langchain extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,langchain]"
+      - name: Assert no API key is present
+        run: |
+          if [ -n "$OPENAI_API_KEY" ]; then
+            echo "OPENAI_API_KEY must NOT be set for the unit suite"; exit 1
+          fi
+      - name: Run pytest (no API key)
+        env:
+          OPENAI_API_KEY: ""
+        run: pytest tests/

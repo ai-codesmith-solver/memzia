@@ -1,0 +1,25 @@
+<svg width="840" height="340" viewBox="0 0 840 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Memzia">
+  <defs>
+    <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="55%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#12B3E8"/>
+    </linearGradient>
+    <linearGradient id="wordGrad" x1="250" y1="0" x2="790" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="52%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#12B3E8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ledger mark: two vivid bars (top carries the "verified" check) + one faded -->
+  <g>
+    <rect x="56"  y="78"  width="164" height="54" rx="17" fill="url(#markGrad)"/>
+    <path d="M112 106 l11 11 l22 -25" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="56"  y="143" width="164" height="54" rx="17" fill="url(#markGrad)"/>
+    <rect x="56"  y="208" width="164" height="54" rx="17" fill="url(#markGrad)" opacity="0.30"/>
+  </g>
+
+  <!-- Wordmark: full width fits inside the 840-unit viewBox with margin to spare -->
+  <text x="250" y="222" font-family="'Baloo 2','Quicksand','Nunito','Segoe UI',-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif" font-size="138" font-weight="800" letter-spacing="-2" fill="url(#wordGrad)">memzia</text>
+</svg>
