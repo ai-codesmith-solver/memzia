@@ -18,6 +18,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   memory + no false-positive deletes), reported separately from the mechanical
   forget guarantee.
 
+## [0.1.2] - 2026-07-12
+
+### Fixed
+
+- README images (logo and architecture diagram) now use absolute
+  `raw.githubusercontent.com` URLs so they render on PyPI. Relative paths only
+  work on GitHub and showed as broken icons on the PyPI project page.
+
 ## [0.1.1] - 2026-07-12
 
 ### Fixed
@@ -50,6 +58,7 @@ Initial release.
 - Reproducible benchmark suite covering the four research scenarios, including
   forced retrieval probes for the update and forget cases.
 
-[Unreleased]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ai-codesmith-solver/memzia/releases/tag/v0.1.0

@@ -14,7 +14,7 @@ from .enrich import Enricher, EnrichmentProposal, OpenAIEnricher, Synthesis
 from .store.base import BaseStore
 from .store.sqlite_store import SQLiteStore
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = [
     "Memzia",

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" alt="Memzia" width="420"/>
+<img src="https://raw.githubusercontent.com/ai-codesmith-solver/memzia/main/docs/images/logo.svg" alt="Memzia" width="420"/>
 
 ### Memory that actually forgets — a lifecycle-correct memory layer for AI agents
 
@@ -33,7 +33,7 @@ pip install memzia    # one OpenAI key, no other vendor account
 ```
 
 <div align="center">
-<img src="docs/images/architecture.svg" alt="Memzia architecture" width="900"/>
+<img src="https://raw.githubusercontent.com/ai-codesmith-solver/memzia/main/docs/images/architecture.svg" alt="Memzia architecture" width="900"/>
 </div>
 
 ---
