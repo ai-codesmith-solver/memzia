@@ -15,7 +15,7 @@
 <p>
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"/>
   <img src="https://img.shields.io/badge/python-3.9%20%E2%80%93%203.13-blue.svg" alt="Python 3.9-3.13"/>
-  <img src="https://img.shields.io/badge/tests-39%20passing-brightgreen.svg" alt="39 tests passing"/>
+  <img src="https://img.shields.io/badge/tests-45%20passing-brightgreen.svg" alt="45 tests passing"/>
   <img src="https://img.shields.io/badge/typed-mypy%20strict-blue.svg" alt="mypy strict"/>
   <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"/>
 </p>

@@ -18,6 +18,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   memory + no false-positive deletes), reported separately from the mechanical
   forget guarantee.
 
+## [0.1.1] - 2026-07-12
+
+### Fixed
+
+- Corrected a stale test-count badge in the README (it was reporting an outdated
+  number from before later test additions; the suite now has 45 tests).
+
 ## [0.1.0] - 2026-07-11
 
 Initial release.
@@ -43,5 +50,6 @@ Initial release.
 - Reproducible benchmark suite covering the four research scenarios, including
   forced retrieval probes for the update and forget cases.
 
-[Unreleased]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ai-codesmith-solver/memzia/releases/tag/v0.1.0
