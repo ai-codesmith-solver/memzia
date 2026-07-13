@@ -166,20 +166,20 @@ def scenario_team_handoff(memzia: Memzia) -> dict[str, Any]:
     steps: list[str] = []
 
     original = memzia.remember(
-        "Project Alpha: the current direction is to build live, interactive "
-        "browser demos for conference booths.",
+        "Project Alpha: the current direction is to build a live, interactive "
+        "product walkthrough for conference booths.",
         user_id=project,
     )
     original_id = original["id"]
-    steps.append("remember (Alpha): direction = live interactive browser demos")
+    steps.append("remember (Alpha): direction = live interactive product walkthrough")
 
     pivot = memzia.remember(
         "Direction change for Project Alpha: we are dropping the interactive "
-        "browser demos and pivoting to pre-recorded video walkthroughs instead.",
+        "booth walkthrough and pivoting to pre-recorded video tutorials instead.",
         user_id=project,
     )
     steps.append(
-        f"remember (Alpha): pivot to pre-recorded video walkthroughs "
+        f"remember (Alpha): pivot to pre-recorded video tutorials "
         f"(relationship={pivot['relationship']}, superseded={pivot['superseded']})"
     )
 
@@ -187,7 +187,7 @@ def scenario_team_handoff(memzia: Memzia) -> dict[str, Any]:
         "Project Beta: focus is on Q3 outbound email cadence.",
         user_id=sales,
     )
-    steps.append("remember (Sales): Q3 outbound email cadence")
+    steps.append("remember (Beta): Q3 outbound email cadence")
 
     # Forced retrieval probe on the direction change.
     probe = memzia.recall(
@@ -196,17 +196,17 @@ def scenario_team_handoff(memzia: Memzia) -> dict[str, Any]:
     probe_ids = [r["id"] for r in probe]
     steps.append(f"PROBE recall (Alpha direction) -> {_contents(probe)}")
 
-    sales_probe = memzia.recall("Alpha direction", user_id=sales)
-    steps.append(f"scope-isolation recall (Sales for 'Alpha') -> {_contents(sales_probe)}")
+    beta_probe = memzia.recall("Alpha direction", user_id=sales)
+    steps.append(f"scope-isolation recall (Beta for 'Alpha') -> {_contents(beta_probe)}")
 
     # Checked by record identity: the original direction was superseded on write
     # and is no longer retrievable; the pivot is.
     direction_updated = (
         original_id in pivot["superseded"]
         and original_id not in probe_ids
-        and _contains(probe, "video", "walkthrough", "pre-recorded")
+        and _contains(probe, "video", "tutorial", "pre-recorded")
     )
-    scope_isolated = not _contains(sales_probe, "alpha", "browser", "walkthrough")
+    scope_isolated = not _contains(beta_probe, "alpha", "walkthrough", "tutorial")
 
     return {
         "name": "3. Team Handoff / Project Continuity (direction change + scope)",
