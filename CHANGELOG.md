@@ -18,6 +18,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   memory + no false-positive deletes), reported separately from the mechanical
   forget guarantee.
 
+## [0.1.3] - 2026-07-13
+
+### Fixed
+
+- Removed an internal project codename from `benchmark/scenarios.py` (used as a
+  `user_id` and in remembered content in Scenario 3); replaced with generic
+  identifiers. Test semantics are unchanged. This also required a one-time
+  history rewrite (see repository notes) since the codename had been present
+  since the initial commit.
+
 ## [0.1.2] - 2026-07-12
 
 ### Fixed
@@ -58,7 +68,8 @@ Initial release.
 - Reproducible benchmark suite covering the four research scenarios, including
   forced retrieval probes for the update and forget cases.
 
-[Unreleased]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/ai-codesmith-solver/memzia/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ai-codesmith-solver/memzia/releases/tag/v0.1.0
