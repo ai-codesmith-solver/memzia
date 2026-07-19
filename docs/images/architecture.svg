@@ -1,4 +1,4 @@
-<svg width="1040" height="620" viewBox="0 0 1040 620" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" role="img" aria-label="Memzia architecture">
+<svg width="1040" height="646" viewBox="0 0 1040 646" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" role="img" aria-label="Memzia architecture">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#7C3AED"/>
@@ -18,7 +18,7 @@
   </defs>
 
   <!-- backdrop -->
-  <rect x="0" y="0" width="1040" height="620" rx="18" fill="#0D1117"/>
+  <rect x="0" y="0" width="1040" height="646" rx="18" fill="#0D1117"/>
   <text x="34" y="46" font-size="24" class="lbl">Memzia</text>
   <text x="132" y="46" font-size="17" class="sub">lifecycle-correct memory for AI agents</text>
 
@@ -65,7 +65,7 @@
   <!-- ledger -->
   <rect class="card" x="354" y="340" width="290" height="200" rx="14"/>
   <text x="374" y="370" font-size="16" class="lbl">Ledger</text>
-  <text x="374" y="392" font-size="13" class="sub">BaseStore &#8594; SQLiteStore</text>
+  <text x="374" y="392" font-size="13" class="sub">BaseStore &#8594; SQLite / Postgres</text>
   <g font-size="13.5">
     <rect x="374" y="408" width="250" height="34" rx="8" fill="#0D1117" stroke="#10B981" stroke-width="1.5"/>
     <circle cx="392" cy="425" r="5" fill="#10B981"/>
@@ -97,10 +97,11 @@
 
   <!-- infra row -->
   <g font-size="14">
-    <rect class="chip" x="34" y="560" width="290" height="40" rx="10"/>
-    <text x="179" y="585" text-anchor="middle" class="chiptext">OpenAI (default provider)</text>
-    <rect class="chip" x="354" y="560" width="290" height="40" rx="10"/>
-    <text x="499" y="585" text-anchor="middle" class="chiptext">SQLite + numpy cosine search</text>
+    <rect class="chip" x="34" y="560" width="290" height="64" rx="10"/>
+    <text x="179" y="598" text-anchor="middle" class="chiptext">OpenAI (default provider)</text>
+    <rect class="chip" x="354" y="560" width="290" height="64" rx="10"/>
+    <text x="499" y="586" text-anchor="middle" class="chiptext">SQLite (default store)</text>
+    <text x="499" y="608" text-anchor="middle" font-size="12.5" fill="#8B949E">+ PostgresStore (optional, pooled)</text>
   </g>
 
   <!-- arrows -->

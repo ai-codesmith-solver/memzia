@@ -107,7 +107,35 @@ list_all(user_id: str) -> list[dict]
 
 The active-returning methods (`get_active_by_subject`, `query_active`,
 `get_all_active`) MUST filter `status = 'active'` in their query. `get_by_id` and
-`list_all` return every status (for `inspect`/`lint`). v1 ships `SQLiteStore`.
+`list_all` return every status (for `inspect`/`lint`). v1 ships `SQLiteStore`;
+`PostgresStore` (below) is the first alternate backend.
+
+## `class PostgresStore` (optional — `pip install "memzia[postgres]"`)
+
+```python
+PostgresStore(
+    dsn: str,
+    embedding_dim: int = 1536,   # must match your EmbeddingProvider's output
+    min_size: int = 1,           # connection pool bounds
+    max_size: int = 10,
+)
+```
+
+A `BaseStore` implementation on PostgreSQL + [pgvector](https://github.com/pgvector/pgvector),
+using a real connection pool (`psycopg_pool.ConnectionPool`) rather than a
+single lock-guarded connection — safe for concurrent threads/processes.
+Creates its schema (and the `vector` extension, if permitted) automatically on
+first connect; raises a clear `RuntimeError` if it lacks permission to create
+the extension, with the exact SQL to run yourself. Import raises a clear
+`ImportError` if the `postgres` extra is not installed.
+
+```python
+from memzia import Memzia
+from memzia.store.postgres_store import PostgresStore
+
+store = PostgresStore("postgresql://user:pass@host/dbname?sslmode=require")
+memzia = Memzia(llm_api_key="sk-...", store=store)
+```
 
 ## Provider interfaces
 
@@ -130,7 +158,7 @@ Default implementations: `OpenAIEmbedder` (`text-embedding-3-small`),
 ## CLI
 
 ```
-memzia [--db PATH] <command> ...
+memzia [--db PATH_OR_DSN] <command> ...
 
 remember "<content>" --user <id> [--session <id>]
 recall   "<query>"   --user <id> [--top-k N]
@@ -140,6 +168,10 @@ inspect              --user <id>
 lint                 --user <id>
 ```
 
+- `--db` accepts a SQLite file path (default) or a Postgres DSN
+  (`postgres://...` / `postgresql://...`) — every command transparently uses
+  `PostgresStore` instead when given one (requires
+  `pip install "memzia[postgres]"`).
 - `inspect` and structural `lint` need no API key.
 - `remember/recall/improve/forget` require `OPENAI_API_KEY`.
 - `lint` exits non-zero **only** on a tombstone-guarantee violation.

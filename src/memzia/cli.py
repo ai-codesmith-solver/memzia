@@ -8,6 +8,11 @@ Key handling:
 * ``remember/recall/improve/forget`` require ``OPENAI_API_KEY`` (embedding and/or
   classification) and fail with a clear message if it is missing.
 
+Backend selection: ``--db`` accepts either a SQLite file path (default) or a
+Postgres connection string (``postgres://...`` / ``postgresql://...``), in
+which case every command transparently uses ``PostgresStore`` instead —
+requires ``pip install "memzia[postgres]"``.
+
 Exit codes:
 * ``lint`` exits non-zero ONLY when a tombstone-guarantee violation is found
   (a hard correctness failure). Orphans and stale pairs are surfaced as warnings
@@ -24,15 +29,30 @@ from typing import Optional
 from .classify import OpenAIClassifier
 from .core import Memzia
 from .lint import lint_ledger
+from .store.base import BaseStore
 from .store.sqlite_store import SQLiteStore
 
 _DEFAULT_DB = "./memzia.db"
+_POSTGRES_SCHEMES = ("postgres://", "postgresql://")
 
 
 def _short(value: Optional[str], length: int = 8) -> str:
     if not value:
         return "-"
     return value[:length]
+
+
+def _is_postgres_dsn(db: str) -> bool:
+    return db.startswith(_POSTGRES_SCHEMES)
+
+
+def _build_store(db: str) -> BaseStore:
+    """Resolve ``--db`` to the right backend: a Postgres DSN or a SQLite path."""
+    if _is_postgres_dsn(db):
+        from .store.postgres_store import PostgresStore
+
+        return PostgresStore(db)
+    return SQLiteStore(db)
 
 
 def _require_key() -> str:
@@ -49,7 +69,7 @@ def _require_key() -> str:
 
 def _build_memzia(db_path: str) -> Memzia:
     key = _require_key()
-    return Memzia(llm_api_key=key, db_path=db_path)
+    return Memzia(llm_api_key=key, store=_build_store(db_path))
 
 
 def _cmd_remember(args: argparse.Namespace) -> int:
@@ -104,7 +124,7 @@ def _cmd_forget(args: argparse.Namespace) -> int:
 
 
 def _cmd_inspect(args: argparse.Namespace) -> int:
-    store = SQLiteStore(args.db)
+    store = _build_store(args.db)
     records = store.list_all(args.user)
     if not records:
         print(f"(no memories for user {args.user!r})")
@@ -135,7 +155,7 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
 
 
 def _cmd_lint(args: argparse.Namespace) -> int:
-    store = SQLiteStore(args.db)
+    store = _build_store(args.db)
     key = os.environ.get("OPENAI_API_KEY")
     classifier = OpenAIClassifier(api_key=key) if key else None
     result = lint_ledger(store, args.user, classifier=classifier)
@@ -173,7 +193,12 @@ def _cmd_lint(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="memzia", description="Memzia memory CLI.")
     parser.add_argument(
-        "--db", default=_DEFAULT_DB, help=f"ledger path (default: {_DEFAULT_DB})"
+        "--db",
+        default=_DEFAULT_DB,
+        help=(
+            f"SQLite file path (default: {_DEFAULT_DB}), or a Postgres DSN "
+            "(postgres://... / postgresql://...) to use PostgresStore instead"
+        ),
     )
 
     # --db is accepted BEFORE the subcommand (above) and AFTER it (via this parent

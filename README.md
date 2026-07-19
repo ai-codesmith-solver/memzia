@@ -9,13 +9,14 @@
   <a href="#-the-four-verbs">The Four Verbs</a> ·
   <a href="#-proof-the-benchmark">Proof</a> ·
   <a href="#-how-it-works">How it Works</a> ·
+  <a href="#-storage-backends">Storage Backends</a> ·
   <a href="docs/PROJECT_REPORT.md">Deep Dive</a>
 </p>
 
 <p>
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License"/>
   <img src="https://img.shields.io/badge/python-3.9%20%E2%80%93%203.13-blue.svg" alt="Python 3.9-3.13"/>
-  <img src="https://img.shields.io/badge/tests-45%20passing-brightgreen.svg" alt="45 tests passing"/>
+  <img src="https://img.shields.io/badge/tests-56%20passing-brightgreen.svg" alt="56 tests passing"/>
   <img src="https://img.shields.io/badge/typed-mypy%20strict-blue.svg" alt="mypy strict"/>
   <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"/>
 </p>
@@ -261,9 +262,94 @@ The full 16-attribute framework (API/SDK, dashboard, hosting, memory types, extr
 
 ---
 
+## 🗄️ Storage backends
+
+Memzia ships two `BaseStore` implementations. Swapping backends is purely a
+constructor argument — nothing else in your code changes, because both honor
+the exact same active-status SQL invariant.
+
+| | `SQLiteStore` (default) | `PostgresStore` |
+|---|---|---|
+| Setup | Zero — a local file | A Postgres database with the `pgvector` extension |
+| Concurrency | Single-writer (fine for embedded/single-process use) | Real connection pooling — safe for multiple threads/processes |
+| Install | Included in core | `pip install "memzia[postgres]"` |
+
+```python
+from memzia import Memzia
+from memzia.store.postgres_store import PostgresStore
+
+store = PostgresStore(
+    dsn="postgresql://user:pass@host/dbname?sslmode=require",
+    embedding_dim=1536,  # must match your embedder's output dimension
+)
+memzia = Memzia(llm_api_key="sk-...", store=store)
+```
+
+`PostgresStore` creates its schema (and the `vector` extension, if it has
+permission to) automatically on first connect. If you'd rather enable pgvector
+yourself first: `CREATE EXTENSION IF NOT EXISTS vector;`
+
+The CLI works with either backend too — `--db` accepts a Postgres DSN directly:
+
+```bash
+memzia --db "postgresql://user:pass@host/dbname" inspect --user ayush
+memzia --db "postgresql://user:pass@host/dbname" lint --user ayush
+```
+
+### What's actually verified for `PostgresStore` — not just claimed
+
+72 tests pass, in two groups, each proving something specific:
+
+```text
+collected 72 items
+
+tests\test_cli.py .......                                                [  9%]
+tests\test_forget.py ........                                            [ 20%]
+tests\test_improve.py .....                                              [ 27%]
+tests\test_langchain_integration.py ....                                 [ 33%]
+tests\test_lint.py ......                                                [ 41%]
+tests\test_postgres_store.py ........                                    [ 52%]
+tests\test_postgres_store_live.py ................                       [ 75%]
+tests\test_recall.py ....                                                [ 80%]
+tests\test_remember.py .....                                             [ 87%]
+tests\test_store.py .........                                            [100%]
+
+============================= 72 passed in 43.77s =============================
+```
+
+**56 tests run offline, every time, no external service needed** (this is the
+number the badge above reflects) — including 8 for `PostgresStore`'s row/type
+conversion logic and the "clear error if the extra isn't installed" behavior.
+
+**The remaining 16** run live against a real Postgres + pgvector database
+(skipped automatically, not failed, when none is configured — same pattern the
+benchmark suite uses for the OpenAI key). What they actually prove, one by
+one:
+
+| Claim | How it's checked |
+|---|---|
+| The storage contract is identical to `SQLiteStore`'s | Same 9 tests as `tests/test_store.py`, run against real Postgres instead |
+| The **whole engine** works on this backend, not just raw storage | `remember → recall → forget → forget_by_description → improve → lint` run through the actual `Memzia` class, live |
+| Concurrent access — the reason this backend exists — actually works | 20 threads write through the same connection pool at once; all 20 rows verified persisted, none lost or corrupted |
+| A misconfiguration fails loudly, not silently | An embedding of the wrong dimension is rejected by a real Postgres error, not silently stored wrong |
+| The CLI, not just the Python API, works against Postgres | `memzia --db postgresql://... inspect/lint` run for real and checked against the database |
+
+Run it yourself against your own database:
+
+```bash
+# add MEMZIA_TEST_DATABASE_URL=postgresql://... to .env, then:
+pytest tests/test_postgres_store_live.py -v
+```
+
+**Known, disclosed gap:** this live suite isn't wired into CI yet (no database
+secret is configured there), so it currently runs locally/on-demand rather
+than on every push — noted in [`docs/PRODUCTION_READINESS.md`](docs/PRODUCTION_READINESS.md)
+rather than left unsaid.
+
 ## 🗺️ Roadmap
 
-- **v1.x** — additional `BaseStore` adapters (Postgres, Pinecone, Chroma), driven by real usage rather than speculative scale; approximate-nearest-neighbor indexing.
+- **v0.2.0 (shipped)** — `PostgresStore`, a `BaseStore` adapter backed by PostgreSQL + pgvector, for concurrent/multi-process deployments SQLite can't offer. See [Storage backends](#-storage-backends) below.
+- **v1.x** — additional `BaseStore` adapters (Pinecone, Chroma, Qdrant), driven by real usage rather than speculative scale; approximate-nearest-neighbor indexing.
 - **v2** — multi-tenancy, auth, a hosted option, and expanded language SDKs.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for release history.
