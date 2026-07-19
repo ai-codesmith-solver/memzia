@@ -55,3 +55,24 @@ def test_inspect_reads_correct_db_in_either_position(tmp_path, capsys):  # type:
 
     assert cli.main(["inspect", "--user", "u", "--db", db]) == 0
     assert "hello from the cli test" in capsys.readouterr().out
+
+
+def test_is_postgres_dsn_detects_postgres_schemes():  # type: ignore[no-untyped-def]
+    assert cli._is_postgres_dsn("postgres://user:pass@host/db") is True
+    assert cli._is_postgres_dsn("postgresql://user:pass@host/db?sslmode=require") is True
+
+
+def test_is_postgres_dsn_false_for_sqlite_paths():  # type: ignore[no-untyped-def]
+    assert cli._is_postgres_dsn("./memzia.db") is False
+    assert cli._is_postgres_dsn("C:\\path\\to\\memzia.db") is False
+    assert cli._is_postgres_dsn(":memory:") is False
+
+
+def test_build_store_routes_sqlite_path_to_sqlite_store(tmp_path):  # type: ignore[no-untyped-def]
+    from memzia.store.sqlite_store import SQLiteStore
+
+    store = cli._build_store(str(tmp_path / "routed.db"))
+    try:
+        assert isinstance(store, SQLiteStore)
+    finally:
+        store.close()

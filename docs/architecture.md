@@ -134,10 +134,53 @@ pass one via `Memzia(store=...)`. New embedding/classification models implement
 `EmbeddingProvider` / `Classifier` and are passed via constructor arguments. None
 of this requires changing `core`.
 
+## `PostgresStore` — the first alternate backend
+
+`src/memzia/store/postgres_store.py` implements `BaseStore` on PostgreSQL +
+[pgvector](https://github.com/pgvector/pgvector), proving the extensibility
+claim above is real, not aspirational. It preserves every invariant
+`SQLiteStore` has:
+
+- The same `status = 'active'` filter appears literally in the SQL text of
+  `query_active`, `get_active_by_subject`, and `get_all_active` — tracked via
+  `_last_active_sql`, exactly like `SQLiteStore`, so the same style of
+  SQL-level test applies to both backends.
+- The same schema shape (`id`, `user_id`, `session_id`, `status`,
+  `superseded_by`, `derived_from`, …), so `core.py` needs zero changes to work
+  with either store.
+
+What's genuinely different, and why this backend exists: `SQLiteStore` holds a
+single connection guarded by a Python lock — correct, but effectively
+single-writer. `PostgresStore` uses a real connection **pool**
+(`psycopg_pool.ConnectionPool`), so concurrent threads or processes can read
+and write the ledger simultaneously. That's the concrete capability this
+adapter adds for production/multi-process deployments.
+
+Implementation notes:
+- Similarity search uses pgvector's `<=>` cosine-distance operator
+  (`score = 1 - (embedding <=> query)`), matching the direction of
+  `SQLiteStore`'s numpy cosine similarity (higher = more similar).
+- `embedding_dim` is fixed at table-creation time (pgvector requires a static
+  vector width) and must match whatever `EmbeddingProvider` you use.
+- Timestamps round-trip as ISO 8601 strings (matching `SQLiteStore`'s format)
+  even though Postgres stores them as `TIMESTAMPTZ` — so a `Record` looks
+  identical regardless of which backend produced it.
+- It is an **optional** dependency (`pip install "memzia[postgres]"`); the
+  module raises a clear `ImportError` if imported without the extra, mirroring
+  the pattern already used by the LangChain integration.
+- Verified two ways: offline unit tests for the row-mapping/type-conversion
+  logic (`tests/test_postgres_store.py`), and a full live contract test against
+  a real Postgres+pgvector instance (`tests/test_postgres_store_live.py`),
+  skipped automatically when no database URL is configured — the same
+  "skip, don't fail, without a real dependency" pattern the benchmark suite
+  uses for the OpenAI key.
+
 ## v1 scope choices
 
-- **SQLite + brute-force numpy cosine** instead of a vector DB — simplest correct
-  approach at embedded scale; keeps dependencies to `openai` + `numpy`.
+- **SQLite + brute-force numpy cosine** is still the zero-setup default —
+  simplest correct approach at embedded scale, keeping core dependencies to
+  `openai` + `numpy`. A real vector-search backend (`PostgresStore` + pgvector)
+  is now available as an opt-in extra for production/concurrent deployments.
 - **`user_id` (+ optional `session_id`) scoping** — cross-scope isolation is a
   natural consequence of partitioning by `user_id`.
 - **Synchronous** API — no async in v1.

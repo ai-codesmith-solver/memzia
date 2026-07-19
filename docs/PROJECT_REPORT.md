@@ -257,8 +257,9 @@ This is fast enough at the local/embedded scale v1 targets, and it keeps the
 dependency list to just `openai` and `numpy`.
 
 The `BaseStore` abstract class in `store/base.py` is the contract. Swapping to
-Postgres or Pinecone later means writing a new `BaseStore` — the engine doesn't
-change. That's how v1 stays simple without painting itself into a corner.
+a different backend means writing a new `BaseStore` — the engine doesn't
+change. `PostgresStore` (§17 below) proves this is real, not aspirational.
+That's how v1 stays simple without painting itself into a corner.
 
 ---
 
@@ -359,17 +360,60 @@ recall never sees another's memory.
 
 ## 15. Extending Memzia
 
-Implement a new `BaseStore` (e.g. `PostgresStore`) that honours the same
-`status = 'active'` invariant in its queries, and pass it via
-`Memzia(store=PostgresStore(...))`. Nothing else changes. Swap the embedding model
-or classifier the same way via the `embedder` / `classifier` constructor
-arguments.
+Implement a new `BaseStore` that honours the same `status = 'active'` invariant
+in its queries, and pass it via `Memzia(store=YourStore(...))`. Nothing else
+changes. Swap the embedding model or classifier the same way via the
+`embedder` / `classifier` constructor arguments. `PostgresStore` (next section)
+is a real, shipped example of exactly this — not a hypothetical.
 
 ---
 
-## 16. Limitations & production considerations
+## 16. `PostgresStore` — the first real `BaseStore` adapter
 
-v1 is an embedded, single-node library. It is deliberately simple: SQLite,
+`src/memzia/store/postgres_store.py` (optional: `pip install "memzia[postgres]"`)
+implements the same contract as `SQLiteStore` on PostgreSQL + pgvector. The one
+concrete capability it adds: a real connection **pool**
+(`psycopg_pool.ConnectionPool`) instead of a single lock-guarded connection, so
+concurrent threads/processes can read and write the ledger at once — the thing
+`SQLiteStore`'s single-writer model can't offer.
+
+```python
+from memzia import Memzia
+from memzia.store.postgres_store import PostgresStore
+
+store = PostgresStore("postgresql://user:pass@host/dbname?sslmode=require")
+memzia = Memzia(llm_api_key="sk-...", store=store)
+```
+
+It creates its own schema (and the `vector` extension, if it has permission)
+automatically. The CLI works with it directly too —
+`memzia --db "postgresql://..." inspect --user <id>` — `--db` detects the
+scheme and routes to `PostgresStore` transparently.
+
+What's actually verified in `tests/test_postgres_store_live.py` (live against a
+real database, not mocked): the storage contract (same coverage as
+`SQLiteStore`'s tests), the **full `Memzia` engine** on top of it
+(remember/recall/forget/`forget_by_description`/`improve`/`lint` — not just the
+store's isolated methods), a **genuine concurrency test** (20 threads writing
+through the same pool at once, all persisted correctly — the actual capability
+this backend exists to add), and a **failure-path test** confirming a
+dimension mismatch fails loudly via a real Postgres error rather than silently
+corrupting data.
+
+Full design rationale is in
+**[`docs/architecture.md`](architecture.md#postgresstore--the-first-alternate-backend)**.
+Note this solves *concurrency*, not *O(n) search scaling* — it still does an
+exact nearest-neighbor scan, same as `SQLiteStore`; see
+`docs/PRODUCTION_READINESS.md` for what's still open there (including one
+honest gap: CI doesn't run this live suite today, since no database secret is
+configured there).
+
+---
+
+## 17. Limitations & production considerations
+
+v1 is an embedded, single-node library by default. It is deliberately simple:
+SQLite as the default store (Postgres now available as an opt-in extra),
 brute-force vector search, synchronous OpenAI calls, `user_id`-based scoping. For
 what those choices mean if you want to run Memzia at enterprise scale, and an
 honest readiness verdict, see **[`docs/PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md)**.

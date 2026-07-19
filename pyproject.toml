@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "memzia"
-version = "0.1.3"
+version = "0.2.0"
 description = "A self-contained, plug-and-play memory library for AI agents, built for lifecycle correctness: an updated or forgotten fact is guaranteed to stop influencing future output."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -31,6 +31,10 @@ dependencies = [
 
 [project.optional-dependencies]
 langchain = ["langchain-core>=0.1,<1.0"]
+postgres = [
+    "psycopg[binary,pool]>=3.1,<4.0",
+    "pgvector>=0.3,<1.0",
+]
 dev = [
     "pytest>=8.0,<9.0",
     "ruff>=0.5,<1.0",
